@@ -77,7 +77,19 @@ public class MainActivity extends Activity {
     }
     private void msg(String s){Toast.makeText(this,s,Toast.LENGTH_LONG).show();}
     private String money(double v){return String.format(new Locale("pt","BR"),"R$ %,.2f",v);}
-    private double value(String key){return getSharedPreferences(PREF,0).getFloat(key,0f);}
+    private double defaultValue(String key){
+        switch(key){
+            case "salario": return 2488;
+            case "ferias": return 2845.27;
+            case "decimo": return 592.50;
+            case "feriado": return 84.72;
+            case "casa_jan": case "casa_fev": return 1300;
+            case "gasolina": case "cigarros": return 600;
+            case "ida": case "volta": return 201.99;
+            default: return 0;
+        }
+    }
+    private double value(String key){return getSharedPreferences(PREF,0).getFloat(key,(float)defaultValue(key));}
     private void showDashboard(){
         base();
         root.addView(text("MEU CONTROLE FINANCEIRO",13,0xFF9D8CFF,true));
