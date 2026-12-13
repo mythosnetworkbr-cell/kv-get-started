@@ -112,7 +112,8 @@ public class MainActivity extends Activity {
             msg("Valores salvos neste aparelho.");
         });
         updateSummary(summary);
-        button("Abrir IA Financeira",()->showAssistant());\n        button("Sair da conta",()->showAuth());
+        button("Abrir IA Financeira",()->showAssistant());
+        button("Sair da conta",()->showAuth());
     }
     private void addSection(String title,int color){TextView t=text(title,15,color,true); t.setPadding(0,dp(18),0,dp(6));root.addView(t);}
     private void addMoneyField(String label,String key,double initial){
