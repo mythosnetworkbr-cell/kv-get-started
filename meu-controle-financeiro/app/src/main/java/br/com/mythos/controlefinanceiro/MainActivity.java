@@ -94,6 +94,7 @@ public class MainActivity extends Activity {
     }
     private double value(String key){return getSharedPreferences(PREF,0).getFloat(key,(float)defaultValue(key));}
     private void showDashboard(){
+        fields=null;
         base();
         root.addView(text("MEU CONTROLE FINANCEIRO",13,NEON_BLUE,true));
         root.addView(text("Seu resumo financeiro",27,Color.WHITE,true));
@@ -130,5 +131,58 @@ public class MainActivity extends Activity {
         if(getSharedPreferences(PREF,0).getBoolean("has_saved",false)){}
         view.setText("Receitas: "+money(in)+"\nDespesas: "+money(out)+"\nSaldo disponível: "+money(in-out));
         view.setTextColor(in-out>=0?0xFF8CF0B2:0xFFFF8B8B);
+    }
+
+    private double totalIncome(){double n=0;for(String k:incomeKeys)n+=value(k);return n;}
+    private double totalExpense(){double n=0;for(String k:expenseKeys)n+=value(k);return n;}
+    private String assistantAnswer(String raw){
+        String q=raw.toLowerCase(Locale.ROOT);
+        double income=totalIncome(), expense=totalExpense(), balance=income-expense;
+        if(q.contains("saldo")||q.contains("sobrou")||q.contains("sobra")||q.contains("disponível"))
+            return "Receitas: "+money(income)+". Despesas: "+money(expense)+". Saldo estimado: "+money(balance)+". "+(balance>=0?"Seu orçamento está positivo.":"Atenção: suas despesas superam as receitas.")+" Salve os valores editados antes de pedir uma nova análise.";
+        if(q.contains("receita")||q.contains("ganho")||q.contains("salário")||q.contains("salario"))
+            return "As receitas cadastradas somam "+money(income)+". Confira se férias, 13º e adicionais realmente serão recebidos no período.";
+        if(q.contains("despesa")||q.contains("gasto")||q.contains("conta"))
+            return "Despesas totais: "+money(expense)+". Casa: "+money(value("casa_jan")+value("casa_fev"))+"; gasolina: "+money(value("gasolina"))+"; cigarros: "+money(value("cigarros"))+"; passagens: "+money(value("ida")+value("volta"))+".";
+        if(q.contains("econom")||q.contains("guardar")||q.contains("poupar")||q.contains("meta"))
+            return balance>0?"Com saldo de "+money(balance)+", uma meta inicial seria guardar 10% ("+money(balance*0.10)+") e manter o restante para imprevistos.":"Não há saldo positivo estimado para poupar. Revise despesas não essenciais e confira as receitas.";
+        if(q.contains("passagem")||q.contains("viagem")||q.contains("viajar"))
+            return "Passagens cadastradas: ida "+money(value("ida"))+", volta "+money(value("volta"))+". Total: "+money(value("ida")+value("volta"))+". Saldo após as despesas atuais: "+money(balance)+".";
+        if(q.contains("casa")||q.contains("aluguel")||q.contains("moradia"))
+            return "Os valores de casa somam "+money(value("casa_jan")+value("casa_fev"))+" para janeiro e fevereiro. Confirme se todas as contas da moradia estão incluídas.";
+        java.util.regex.Matcher m=java.util.regex.Pattern.compile("(\\d+(?:[.,]\\d{1,2})?)").matcher(q);
+        if((q.contains("compr")||q.contains("posso")||q.contains("pagar"))&&m.find()){
+            double cost=0;try{cost=Double.parseDouble(m.group(1).replace(",","."));}catch(Exception ignored){}
+            double after=balance-cost;
+            return "Uma compra de "+money(cost)+" deixaria saldo estimado de "+money(after)+". "+(after>0?"Cabe matematicamente no orçamento atual, mas reserve dinheiro para despesas ainda não cadastradas.":"A compra deixaria seu orçamento negativo ou sem margem. Recomendo adiar ou reduzir o valor.");
+        }
+        if(q.contains("ajuda")||q.contains("como funciona")||q.contains("o que você faz"))
+            return "Sou sua assistente financeira local. Posso analisar saldo, receitas, despesas, passagens, gastos da casa, compras e metas de economia. Experimente: 'Como está meu saldo?' ou 'Posso comprar algo de 300 reais?'.";
+        return "Posso analisar seus números. Pergunte sobre saldo, receitas, despesas, passagens, casa, economia ou se uma compra cabe no orçamento. Salve primeiro os valores editados na tela principal.";
+    }
+    private void showAssistant(){
+        base();
+        root.addView(text("ASSISTENTE FINANCEIRA",14,NEON_GREEN,true));
+        root.addView(text("Sua IA de controle",27,Color.WHITE,true));
+        root.addView(text("Funciona no aparelho, sem assinatura, chave de API ou envio dos seus dados financeiros à internet. As respostas são análises locais do orçamento.",13,0xFFB8C5D8,false));
+        LinearLayout chat=new LinearLayout(this);chat.setOrientation(1);root.addView(chat);
+        if(assistantHistory.isEmpty())assistantHistory.add("IA: Olá! Posso analisar seu saldo, despesas, passagens e metas. O que deseja saber?");
+        for(String line:assistantHistory){
+            boolean ai=line.startsWith("IA:");
+            TextView bubble=text(line,14,ai?NEON_GREEN:Color.WHITE,false);
+            bubble.setPadding(dp(12),dp(10),dp(12),dp(10));
+            android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable();
+            bg.setColor(ai?0xFF10251F:0xFF111C32);bg.setCornerRadius(dp(12));bg.setStroke(dp(1),ai?NEON_GREEN:NEON_BLUE);
+            bubble.setBackground(bg);
+            LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,-2);bp.bottomMargin=dp(8);chat.addView(bubble,bp);
+        }
+        EditText question=new EditText(this);question.setSingleLine(false);question.setMinLines(2);
+        question.setHint("Digite sua pergunta financeira...");question.setTextColor(Color.WHITE);question.setHintTextColor(0xFF8794AA);
+        question.setPadding(dp(12),dp(10),dp(12),dp(10));question.setBackgroundTintList(android.content.res.ColorStateList.valueOf(NEON_BLUE));
+        root.addView(question,new LinearLayout.LayoutParams(-1,-2));
+        button("Enviar pergunta",()->{String q=question.getText().toString().trim();if(q.isEmpty()){msg("Digite uma pergunta.");return;}assistantHistory.add("Você: "+q);assistantHistory.add("IA: "+assistantAnswer(q));showAssistant();});
+        button("Analisar meu orçamento",()->{assistantHistory.add("Você: Faça uma análise completa.");double bal=totalIncome()-totalExpense();assistantHistory.add("IA: Receitas "+money(totalIncome())+". Despesas "+money(totalExpense())+". Saldo "+money(bal)+". "+(bal>=0?"Mantenha uma reserva e revise gastos variáveis.":"Revise despesas não essenciais e confira se todas as receitas foram cadastradas."));showAssistant();});
+        button("Voltar ao controle",()->showDashboard());
+        root.addView(text("Esta versão usa regras e cálculos locais; não é um modelo generativo online nem substitui orientação profissional.",11,0xFF8794AA,false));
     }
 }
