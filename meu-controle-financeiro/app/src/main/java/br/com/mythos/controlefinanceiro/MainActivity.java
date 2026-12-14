@@ -70,8 +70,7 @@ public class MainActivity extends Activity {
     private void showAuth(){
         base();
         root.addView(text("MY FINANCE  •  CONTROLE PESSOAL",12,NEON_BLUE,true));
-        root.addView(text("Seu dinheiro,
-sob controle.",31,Color.WHITE,true));
+        root.addView(text("Seu dinheiro,\nsob controle.",31,Color.WHITE,true));
         root.addView(text(registering?"Crie seu acesso neste aparelho.":"Entre para acompanhar suas receitas, despesas e metas.",14,MUTED,false));
         LinearLayout box=card(root,PANEL,0xFF1E3853,22);
         box.addView(text("ACESSO LOCAL",12,NEON_GREEN,true));
