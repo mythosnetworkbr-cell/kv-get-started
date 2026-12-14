@@ -37,11 +37,7 @@ public class MainActivity extends Activity {
         GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));
         if(stroke!=0)d.setStroke(dp(1),stroke);return d;
     }
-    private void base(){
-        ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.setBackgroundColor(BG);
-        root=new LinearLayout(this);root.setOrientation(1);root.setPadding(dp(20),dp(18),dp(20),dp(28));
-        scroll.addView(root);setContentView(scroll);
-    }
+    private void base(){root=new LinearLayout(this);root.setOrientation(1);root.setBackgroundColor(BG);root.setPadding(dp(18),dp(10),dp(18),dp(12));root.setFocusableInTouchMode(true);setContentView(root);}
     private TextView text(String s,int size,int color,boolean bold){
         TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);
         if(bold)t.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
@@ -113,28 +109,31 @@ public class MainActivity extends Activity {
     }
     private double value(String key){return getSharedPreferences(PREF,0).getFloat(key,(float)defaultValue(key));}
     private void showDashboard(){
-        fields=new EditText[incomeKeys.length+expenseKeys.length];base();
-        root.addView(text("MY FINANCE  /  PAINEL",12,NEON_BLUE,true));
-        root.addView(text("Resumo financeiro",29,Color.WHITE,true));
-        root.addView(text("Confira e ajuste os valores estimados. O cálculo é atualizado enquanto você edita.",13,MUTED,false));
-        LinearLayout summary=card(root,0xFF102238,NEON_BLUE,16);
-        summary.addView(text("SALDO DISPONÍVEL",12,NEON_BLUE,true));
-        summaryView=text("—",29,NEON_GREEN,true);summary.addView(summaryView);
-        TextView detail=text("Receitas: —\nDespesas: —",13,0xFFD3DCEC,false);summary.addView(detail);
-        summaryView.setTag(detail);
-        LinearLayout inc=card(root,PANEL,0xFF1B5C49,16);
-        inc.addView(text("＋  RECEITAS",16,NEON_GREEN,true));
-        inc.addView(text("Entradas previstas",12,MUTED,false));
-        for(int i=0;i<incomeKeys.length;i++)addMoneyField(inc,incomeNames[i],incomeKeys[i],i);
-        LinearLayout exp=card(root,PANEL,0xFF713047,14);
-        exp.addView(text("－  DESPESAS",16,NEON_RED,true));
-        exp.addView(text("Contas e gastos previstos",12,MUTED,false));
-        for(int i=0;i<expenseKeys.length;i++)addMoneyField(exp,expenseNames[i],expenseKeys[i],incomeKeys.length+i);
-        updateSummary();
-        button("SALVAR VALORES",()->saveValues());
-        button("ABRIR IA FINANCEIRA",()->showAssistant());
+        fields=null;summaryView=null;base();root.addView(text("MY FINANCE  /  PAINEL",11,NEON_BLUE,true));
+        root.addView(text("Seu dinheiro.",28,Color.WHITE,true));root.addView(text("Visão geral • tudo em um só lugar",12,MUTED,false));
+        double in=totalIncome(),out=totalExpense(),balance=in-out;LinearLayout summary=card(root,0xFF102238,NEON_BLUE,12);
+        summary.addView(text("SALDO DISPONÍVEL",11,NEON_BLUE,true));summary.addView(text(money(balance),30,balance>=0?NEON_GREEN:NEON_RED,true));
+        summary.addView(text("Saldo calculado com seus lançamentos salvos",11,MUTED,false));
+        LinearLayout pair=new LinearLayout(this);pair.setOrientation(0);LinearLayout.LayoutParams pp=new LinearLayout.LayoutParams(-1,dp(82));pp.topMargin=dp(8);root.addView(pair,pp);
+        LinearLayout ic=card(pair,0xFF10251F,0xFF27634E,0);ic.setLayoutParams(new LinearLayout.LayoutParams(0,-1,1));ic.addView(text("RECEITAS",10,NEON_GREEN,true));ic.addView(text(money(in),15,Color.WHITE,true));
+        LinearLayout ec=card(pair,0xFF2A1420,0xFF713047,0);ec.setLayoutParams(new LinearLayout.LayoutParams(0,-1,1));ec.addView(text("DESPESAS",10,NEON_RED,true));ec.addView(text(money(out),15,Color.WHITE,true));
+        LinearLayout spacer=new LinearLayout(this);root.addView(spacer,new LinearLayout.LayoutParams(1,0,1));
+        button("＋  EDITAR RECEITAS",()->showEditor(true));button("－  EDITAR DESPESAS",()->showEditor(false));
+        button("✦  ASSISTENTE FINANCEIRA",()->showAssistant());root.addView(text("Dados salvos somente neste aparelho.",10,MUTED,false));
         button("SAIR DA CONTA",()->{registering=false;showAuth();});
-        root.addView(text("Dica: use vírgula ou ponto nos centavos. Ex.: 201,99 ou 201.99.",11,MUTED,false));
+    }
+    private void showEditor(boolean income){
+        fields=new EditText[incomeKeys.length+expenseKeys.length];summaryView=null;base();
+        root.addView(text("MY FINANCE  /  LANÇAMENTOS",11,NEON_BLUE,true));root.addView(text(income?"Receitas":"Despesas",26,Color.WHITE,true));
+        root.addView(text(income?"Entradas previstas":"Contas e gastos previstos",12,MUTED,false));
+        String[] names=income?incomeNames:expenseNames;String[] keys=income?incomeKeys:expenseKeys;int offset=income?0:incomeKeys.length;
+        for(int i=0;i<keys.length;i++){LinearLayout row=new LinearLayout(this);row.setOrientation(0);row.setGravity(Gravity.CENTER_VERTICAL);
+            LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(-1,dp(51));rp.topMargin=dp(2);root.addView(row,rp);
+            TextView label=text(names[i],12,0xFFD9E2F0,true);row.addView(label,new LinearLayout.LayoutParams(0,-2,1));
+            EditText e=new EditText(this);e.setSingleLine(true);e.setInputType(8194);e.setText(display(value(keys[i])));e.setTextColor(Color.WHITE);e.setTextSize(15);e.setGravity(Gravity.CENTER);e.setPadding(dp(5),0,dp(5),0);e.setBackground(shape(PANEL2,income?0xFF27634E:0xFF713047,10));
+            row.addView(e,new LinearLayout.LayoutParams(dp(122),dp(40)));fields[offset+i]=e;}
+        LinearLayout spacer=new LinearLayout(this);root.addView(spacer,new LinearLayout.LayoutParams(1,0,1));
+        button("SALVAR ALTERAÇÕES",()->saveValues());button(income?"IR PARA DESPESAS":"IR PARA RECEITAS",()->showEditor(!income));button("VOLTAR AO PAINEL",()->showDashboard());
     }
     private void addMoneyField(LinearLayout parent,String label,String key,int index){
         TextView title=text(label,13,0xFFD9E2F0,true);title.setPadding(0,dp(10),0,dp(4));parent.addView(title);
@@ -150,8 +149,8 @@ public class MainActivity extends Activity {
         });
     }
     private double readFields(boolean income){
-        double sum=0;int start=income?0:incomeKeys.length,end=income?incomeKeys.length:fields.length;
-        for(int i=start;i<end;i++)sum+=parseMoney(fields[i].getText().toString());return sum;
+        double sum=0;int start=income?0:incomeKeys.length,end=income?incomeKeys.length:incomeKeys.length+expenseKeys.length;String[] keys=income?incomeKeys:expenseKeys;
+        for(int i=start;i<end;i++){EditText e=fields==null?null:fields[i];sum+=e==null?value(keys[i-start]):parseMoney(e.getText().toString());}return sum;
     }
     private void updateSummary(){
         if(summaryView==null||fields==null)return;
@@ -161,15 +160,10 @@ public class MainActivity extends Activity {
         if(detail!=null)detail.setText("Receitas: "+money(in)+"\nDespesas: "+money(out));
     }
     private void saveValues(){
-        SharedPreferences.Editor ed=getSharedPreferences(PREF,0).edit();
-        for(int i=0;i<fields.length;i++){
-            String raw=fields[i].getText().toString();double v=parseMoney(raw);
-            ed.putFloat(i<incomeKeys.length?incomeKeys[i]:expenseKeys[i-incomeKeys.length],(float)v);
-            fields[i].setText(display(v));
-        }
-        ed.putBoolean("has_saved",true);ed.apply();updateSummary();
-        try{((InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(root.getWindowToken(),0);}catch(Exception ignored){}
-        msg("Valores salvos e saldo recalculado.");
+        if(fields==null)return;SharedPreferences.Editor ed=getSharedPreferences(PREF,0).edit();
+        for(int i=0;i<fields.length;i++)if(fields[i]!=null){String key=i<incomeKeys.length?incomeKeys[i]:expenseKeys[i-incomeKeys.length];ed.putFloat(key,(float)parseMoney(fields[i].getText().toString()));}
+        ed.putBoolean("has_saved",true);ed.apply();try{((InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(root.getWindowToken(),0);}catch(Exception ignored){}
+        msg("Alterações salvas.");showDashboard();
     }
     private double totalIncome(){return readFieldsIfVisible(true);}
     private double totalExpense(){return readFieldsIfVisible(false);}
@@ -201,22 +195,18 @@ public class MainActivity extends Activity {
         return "Posso analisar seus números. Pergunte sobre saldo, receitas, despesas, passagens, moradia, economia ou compras. Salve os valores antes de sair da tela.";
     }
     private void showAssistant(){
-        base();root.addView(text("MY FINANCE  /  ASSISTENTE",12,NEON_GREEN,true));
-        root.addView(text("IA financeira",29,Color.WHITE,true));
-        root.addView(text("Análise local do seu orçamento, sem assinatura ou envio dos seus dados financeiros à internet.",13,MUTED,false));
-        LinearLayout chat=card(root,PANEL,0xFF244B45,16);
-        if(assistantHistory.isEmpty())assistantHistory.add("IA: Olá! Posso analisar seu saldo, despesas, passagens e metas. O que deseja saber?");
-        for(String line:assistantHistory){
-            boolean ai=line.startsWith("IA:");TextView bubble=text(line,14,ai?NEON_GREEN:Color.WHITE,false);
-            bubble.setPadding(dp(12),dp(10),dp(12),dp(10));bubble.setBackground(shape(ai?0xFF10251F:0xFF111C32,ai?0xFF27634E:0xFF294B70,12));
-            LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,-2);bp.bottomMargin=dp(8);chat.addView(bubble,bp);
-        }
-        EditText question=new EditText(this);question.setMinLines(2);question.setHint("Ex.: posso comprar algo de R$ 300?");
-        question.setTextColor(Color.WHITE);question.setHintTextColor(MUTED);question.setPadding(dp(13),dp(10),dp(13),dp(10));question.setBackground(shape(PANEL2,0xFF285078,12));
-        root.addView(question,new LinearLayout.LayoutParams(-1,-2));
+        fields=null;summaryView=null;base();root.addView(text("MY FINANCE  /  ASSISTENTE",11,NEON_GREEN,true));
+        root.addView(text("Assistente IA",26,Color.WHITE,true));root.addView(text("Pergunte sobre seu orçamento.",12,MUTED,false));
+        if(assistantHistory.isEmpty())assistantHistory.add("IA: Olá! Posso analisar saldo, despesas, passagens e metas.");
+        LinearLayout chat=card(root,PANEL,0xFF244B45,10);
+        for(int i=Math.max(0,assistantHistory.size()-3);i<assistantHistory.size();i++){String line=assistantHistory.get(i);boolean ai=line.startsWith("IA:");
+            TextView bubble=text(line,12,ai?NEON_GREEN:Color.WHITE,false);bubble.setPadding(dp(9),dp(7),dp(9),dp(7));bubble.setBackground(shape(ai?0xFF10251F:0xFF111C32,ai?0xFF27634E:0xFF294B70,10));
+            LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,-2);bp.bottomMargin=dp(5);chat.addView(bubble,bp);}
+        EditText question=new EditText(this);question.setSingleLine(true);question.setHint("Digite sua pergunta...");question.setTextColor(Color.WHITE);question.setHintTextColor(MUTED);question.setTextSize(14);question.setPadding(dp(12),dp(8),dp(12),dp(8));question.setBackground(shape(PANEL2,0xFF285078,12));root.addView(question,new LinearLayout.LayoutParams(-1,dp(48)));
+        LinearLayout spacer=new LinearLayout(this);root.addView(spacer,new LinearLayout.LayoutParams(1,0,1));
         button("ENVIAR PERGUNTA",()->{String q=question.getText().toString().trim();if(q.isEmpty()){msg("Digite uma pergunta.");return;}assistantHistory.add("Você: "+q);assistantHistory.add("IA: "+assistantAnswer(q));showAssistant();});
-        button("ANALISAR MEU ORÇAMENTO",()->{double bal=totalIncome()-totalExpense();assistantHistory.add("Você: Faça uma análise completa.");assistantHistory.add("IA: Receitas "+money(totalIncome())+". Despesas "+money(totalExpense())+". Saldo "+money(bal)+". "+(bal>=0?"Mantenha uma reserva e revise gastos variáveis.":"Revise despesas não essenciais e confirme todas as receitas."));showAssistant();});
-        button("VOLTAR AO CONTROLE",()->showDashboard());
-        root.addView(text("Esta versão usa regras e cálculos locais; não é um modelo generativo online.",11,MUTED,false));
+        button("ANALISAR ORÇAMENTO",()->{double bal=totalIncome()-totalExpense();assistantHistory.add("IA: Receitas "+money(totalIncome())+" • Despesas "+money(totalExpense())+" • Saldo "+money(bal)+". "+(bal>=0?"Mantenha uma reserva.":"Revise despesas e confirme receitas."));showAssistant();});
+        button("VOLTAR AO PAINEL",()->showDashboard());root.addView(text("Assistente local; seus dados não saem do aparelho.",10,MUTED,false));
     }
+
 }
