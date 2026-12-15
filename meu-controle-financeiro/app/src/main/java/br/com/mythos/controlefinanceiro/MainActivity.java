@@ -65,8 +65,8 @@ public class MainActivity extends Activity {
     }
     private void showAuth(){
         base();
-        root.addView(text("MY FINANCE  •  CONTROLE PESSOAL",12,NEON_BLUE,true));
-        root.addView(text("Seu dinheiro,\nsob controle.",31,Color.WHITE,true));
+        root.addView(text("FYN",42,Color.WHITE,true));\n        root.addView(text("FINANÇAS INTELIGENTES",11,NEON_GREEN,true));
+        root.addView(text("Seu dinheiro.\nSuas escolhas.",31,Color.WHITE,true));
         root.addView(text(registering?"Crie seu acesso neste aparelho.":"Entre para acompanhar suas receitas, despesas e metas.",14,MUTED,false));
         LinearLayout box=card(root,PANEL,0xFF1E3853,22);
         box.addView(text("ACESSO LOCAL",12,NEON_GREEN,true));
@@ -109,7 +109,7 @@ public class MainActivity extends Activity {
     }
     private double value(String key){return getSharedPreferences(PREF,0).getFloat(key,(float)defaultValue(key));}
     private void showDashboard(){
-        fields=null;summaryView=null;base();root.addView(text("MY FINANCE  /  PAINEL",11,NEON_BLUE,true));
+        fields=null;summaryView=null;base();root.addView(text("FYN  /  PAINEL",11,NEON_BLUE,true));
         root.addView(text("Seu dinheiro.",28,Color.WHITE,true));root.addView(text("Visão geral • tudo em um só lugar",12,MUTED,false));
         double in=totalIncome(),out=totalExpense(),balance=in-out;LinearLayout summary=card(root,0xFF102238,NEON_BLUE,12);
         summary.addView(text("SALDO DISPONÍVEL",11,NEON_BLUE,true));summary.addView(text(money(balance),30,balance>=0?NEON_GREEN:NEON_RED,true));
@@ -124,7 +124,7 @@ public class MainActivity extends Activity {
     }
     private void showEditor(boolean income){
         fields=new EditText[incomeKeys.length+expenseKeys.length];summaryView=null;base();
-        root.addView(text("MY FINANCE  /  LANÇAMENTOS",11,NEON_BLUE,true));root.addView(text(income?"Receitas":"Despesas",26,Color.WHITE,true));
+        root.addView(text("FYN  /  LANÇAMENTOS",11,NEON_BLUE,true));root.addView(text(income?"Receitas":"Despesas",26,Color.WHITE,true));
         root.addView(text(income?"Entradas previstas":"Contas e gastos previstos",12,MUTED,false));
         String[] names=income?incomeNames:expenseNames;String[] keys=income?incomeKeys:expenseKeys;int offset=income?0:incomeKeys.length;
         for(int i=0;i<keys.length;i++){LinearLayout row=new LinearLayout(this);row.setOrientation(0);row.setGravity(Gravity.CENTER_VERTICAL);
@@ -195,7 +195,7 @@ public class MainActivity extends Activity {
         return "Posso analisar seus números. Pergunte sobre saldo, receitas, despesas, passagens, moradia, economia ou compras. Salve os valores antes de sair da tela.";
     }
     private void showAssistant(){
-        fields=null;summaryView=null;base();root.addView(text("MY FINANCE  /  ASSISTENTE",11,NEON_GREEN,true));
+        fields=null;summaryView=null;base();root.addView(text("FYN  /  ASSISTENTE",11,NEON_GREEN,true));
         root.addView(text("Assistente IA",26,Color.WHITE,true));root.addView(text("Pergunte sobre seu orçamento.",12,MUTED,false));
         if(assistantHistory.isEmpty())assistantHistory.add("IA: Olá! Posso analisar saldo, despesas, passagens e metas.");
         LinearLayout chat=card(root,PANEL,0xFF244B45,10);
