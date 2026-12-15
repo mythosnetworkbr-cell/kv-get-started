@@ -65,7 +65,8 @@ public class MainActivity extends Activity {
     }
     private void showAuth(){
         base();
-        root.addView(text("FYN",42,Color.WHITE,true));\n        root.addView(text("FINANÇAS INTELIGENTES",11,NEON_GREEN,true));
+        root.addView(text("FYN",42,Color.WHITE,true));
+        root.addView(text("FINANÇAS INTELIGENTES",11,NEON_GREEN,true));
         root.addView(text("Seu dinheiro.\nSuas escolhas.",31,Color.WHITE,true));
         root.addView(text(registering?"Crie seu acesso neste aparelho.":"Entre para acompanhar suas receitas, despesas e metas.",14,MUTED,false));
         LinearLayout box=card(root,PANEL,0xFF1E3853,22);
